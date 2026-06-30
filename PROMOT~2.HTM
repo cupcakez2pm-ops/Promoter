@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📋 แบบสอบถามรายงานหน้าร้าน Promoter</title>
+<style>
+  :root {
+    --primary: #1a56a8;
+    --primary-light: #e8f0fb;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --warning: #d97706;
+    --warning-light: #fef3c7;
+    --gray: #6b7280;
+    --gray-light: #f3f4f6;
+    --border: #d1d5db;
+    --text: #111827;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', 'Segoe UI', sans-serif;
+    background: #f0f4f8;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(26,86,168,0.25);
+  }
+  .header h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
+  .header p { font-size: 0.85rem; opacity: 0.85; }
+
+  /* Meta fields */
+  .meta-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .meta-card .full { grid-column: 1 / -1; }
+  label.field-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--gray);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  input[type="text"], input[type="date"], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text);
+    transition: border-color 0.15s;
+    background: white;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(26,86,168,0.1);
+  }
+  input.error, select.error, textarea.error {
+    border-color: var(--danger);
+    background: #fff8f8;
+  }
+
+  /* Section title */
+  .section-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--primary);
+    padding: 14px 0 8px;
+    border-bottom: 2px solid var(--primary-light);
+    margin-bottom: 12px;
+  }
+
+  /* Question card */
+  .q-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    border-left: 4px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .q-card.answered-yes { border-left-color: var(--success); }
+  .q-card.answered-no { border-left-color: var(--danger); }
+
+  .q-header {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .q-num {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.82rem;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .q-text { font-size: 0.95rem; line-height: 1.55; }
+  .q-hint {
+    font-size: 0.8rem;
+    color: var(--warning);
+    margin-top: 3px;
+    font-style: italic;
+  }
+
+  /* Radio buttons */
+  .radio-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .radio-btn {
+    flex: 1;
+    position: relative;
+  }
+  .radio-btn input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+  }
+  .radio-btn label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.15s;
+    user-select: none;
+    background: var(--gray-light);
+  }
+  .radio-btn input:checked + label.yes-label {
+    background: var(--success-light);
+    border-color: var(--success);
+    color: var(--success);
+  }
+  .radio-btn input:checked + label.no-label {
+    background: var(--danger-light);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .radio-btn label:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+
+  /* Note textarea */
+  .note-area {
+    display: none;
+    margin-top: 4px;
+  }
+  .note-area.visible { display: block; }
+  .note-area label.field-label { color: var(--warning); }
+  textarea { resize: vertical; min-height: 70px; }
+  textarea.required-note { min-height: 70px; }
+
+  /* Status badge */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 8px;
+  }
+  .status-pending { background: #f3f4f6; color: #9ca3af; }
+  .status-pass { background: var(--success-light); color: var(--success); }
+  .status-fail { background: var(--danger-light); color: var(--danger); }
+  .status-warn { background: var(--warning-light); color: var(--warning); }
+
+  /* Summary bar */
+  .summary-bar {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .summary-item { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+  .summary-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-pending { background: #d1d5db; }
+  .dot-pass { background: var(--success); }
+  .dot-fail { background: var(--danger); }
+  .summary-count { font-weight: 700; font-size: 1rem; }
+
+  /* Submit button */
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--primary), #1e40af);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    box-shadow: 0 4px 12px rgba(26,86,168,0.3);
+  }
+  .submit-btn:hover { opacity: 0.92; }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* Success overlay */
+  .success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+  }
+  .success-overlay.show { display: flex; }
+  .success-box {
+    background: white;
+    border-radius: 16px;
+    padding: 40px 36px;
+    text-align: center;
+    max-width: 380px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .success-icon { font-size: 3.5rem; margin-bottom: 16px; }
+  .success-box h2 { font-size: 1.3rem; margin-bottom: 8px; color: var(--success); }
+  .success-box p { color: var(--gray); font-size: 0.9rem; line-height: 1.5; }
+  .success-box .close-btn {
+    margin-top: 20px;
+    padding: 10px 28px;
+    background: var(--success);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: inherit;
+  }
+
+  /* Error toast */
+  .toast {
+    display: none;
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--danger);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    white-space: nowrap;
+  }
+  .toast.show { display: block; }
+
+  @media (max-width: 500px) {
+    .meta-card { grid-template-columns: 1fr; }
+    .meta-card .full { grid-column: 1; }
+    .radio-group { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>📋 แบบสอบถามรายงานหน้าร้าน Promoter</h1>
+    <p>Recheck หน้าร้าน — กรุณากรอกข้อมูลให้ครบถ้วนก่อนกดส่ง</p>
+  </div>
+
+  <!-- Summary bar -->
+  <div class="summary-bar">
+    <div class="summary-item">
+      <div class="summary-dot dot-pending"></div>
+      <span>ยังไม่ตอบ: <span class="summary-count" id="cnt-pending">13</span></span>
+    </div>
+    <div class="summary-item">
+      <div class="summary-dot dot-pass"></div>
+      <span>ใช่: <span class="summary-count" id="cnt-yes">0</span></span>
+    </div>
+    <div class="summary-item">
+      <div class="summary-dot dot-fail"></div>
+      <span>ไม่ใช่: <span class="summary-count" id="cnt-no">0</span></span>
+    </div>
+  </div>
+
+  <form id="mainForm" novalidate>
+
+    <!-- Meta -->
+    <div class="meta-card">
+      <div>
+        <label class="field-label" for="storeName">ชื่อหน้าร้าน *</label>
+        <input type="text" id="storeName" placeholder="ระบุชื่อหน้าร้าน" required>
+      </div>
+      <div>
+        <label class="field-label" for="surveyDate">วันที่ *</label>
+        <input type="date" id="surveyDate" required>
+      </div>
+      <div>
+        <label class="field-label" for="promoterName">ชื่อ Promoter *</label>
+        <input type="text" id="promoterName" placeholder="ชื่อ-นามสกุล" required>
+      </div>
+      <div>
+        <label class="field-label" for="surveyRound">รอบการสำรวจ *</label>
+        <input type="text" id="surveyRound" placeholder="เช่น รอบเช้า / รอบบ่าย">
+      </div>
+    </div>
+
+    <!-- Questions -->
+    <div class="section-title">รายการตรวจสอบ 13 ข้อ</div>
+
+    <!-- Q1 -->
+    <div class="q-card" id="q1-card">
+      <div class="q-header">
+        <div class="q-num">1</div>
+        <div>
+          <div class="q-text">Shop พบปัญหาเบิกสินค้าไม่ขึ้น หรือระบบ Error ใช่หรือไม่?</div>
+          <div class="q-hint">หากมี ระบุ SKU ที่มีปัญหาในหมายเหตุ</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q1" id="q1-yes" value="ใช่" onchange="onAnswer(1,'yes')">
+          <label for="q1-yes" class="yes-label">✅ ใช่</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q1" id="q1-no" value="ไม่ใช่" onchange="onAnswer(1,'no')">
+          <label for="q1-no" class="no-label">❌ ไม่ใช่</label>
+        </div>
+      </div>
+      <div class="note-area" id="q1-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q1-remark" placeholder="ระบุ SKU ที่มีปัญหา..." class="required-note"></textarea>
+      </div>
+      <div id="q1-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-card" id="q2-card">
+      <div class="q-header">
+        <div class="q-num">2</div>
+        <div>
+          <div class="q-text">หน้าร้านเบิกสินค้าขายให้ปกติและเบิกให้เพียงพอจำหน่ายหรือไม่?</div>
+          <div class="q-hint">หากไม่เพียงพอ ระบุรายการสินค้า และ "จำนวนวันที่สินค้าขาด" โดยประมาณ</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q2" id="q2-yes" value="ใช่" onchange="onAnswer(2,'yes')">
+          <label for="q2-yes" class="yes-label">✅ ใช่</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q2" id="q2-no" value="ไม่ใช่" onchange="onAnswer(2,'no')">
+          <label for="q2-no" class="no-label">❌ ไม่ใช่</label>
+        </div>
+      </div>
+      <div class="note-area" id="q2-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q2-remark" placeholder="ระบุรายการสินค้า และจำนวนวันที่ขาด..." class="required-note"></textarea>
+      </div>
+      <div id="q2-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-card" id="q3-card">
+      <div class="q-header">
+        <div class="q-num">3</div>
+        <div>
+          <div class="q-text">สินค้าของแถมหมด หรือไม่เพียงพอหรือไม่?</div>
+          <div class="q-hint">หากไม่เพียงพอ ระบุรายการสินค้า และ "จำนวนวันที่สินค้าขาด" โดยประมาณ</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q3" id="q3-yes" value="ใช่" onchange="onAnswer(3,'yes')">
+          <label for="q3-yes" class="yes-label">✅ ใช่</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q3" id="q3-no" value="ไม่ใช่" onchange="onAnswer(3,'no')">
+          <label for="q3-no" class="no-label">❌ ไม่ใช่</label>
+        </div>
+      </div>
+      <div class="note-area" id="q3-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q3-remark" placeholder="ระบุรายการของแถมและจำนวนวันที่ขาด..." class="required-note"></textarea>
+      </div>
+      <div id="q3-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-card" id="q4-card">
+      <div class="q-header">
+        <div class="q-num">4</div>
+        <div>
+          <div class="q-text">สินค้าชิมเพียงพอหรือไม่?</div>
+          <div class="q-hint">หากไม่เพียงพอ ระบุรายการสินค้า และ "จำนวนวันที่สินค้าขาด" โดยประมาณ</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q4" id="q4-yes" value="ใช่" onchange="onAnswer(4,'yes')">
+          <label for="q4-yes" class="yes-label">✅ ใช่</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q4" id="q4-no" value="ไม่ใช่" onchange="onAnswer(4,'no')">
+          <label for="q4-no" class="no-label">❌ ไม่ใช่</label>
+        </div>
+      </div>
+      <div class="note-area" id="q4-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q4-remark" placeholder="ระบุรายการสินค้าชิมและจำนวนวันที่ขาด..." class="required-note"></textarea>
+      </div>
+      <div id="q4-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q-card" id="q5-card">
+      <div class="q-header">
+        <div class="q-num">5</div>
+        <div>
+          <div class="q-text">สินค้า NPD ที่เข้าไปจำหน่าย ได้รับการตอบรับจากลูกค้าดีหรือไม่?</div>
+          <div class="q-hint">หากไม่ดี ระบุสาเหตุ</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q5" id="q5-yes" value="ใช่" onchange="onAnswer(5,'yes')">
+          <label for="q5-yes" class="yes-label">✅ ใช่ (ดี)</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q5" id="q5-no" value="ไม่ใช่" onchange="onAnswer(5,'no')">
+          <label for="q5-no" class="no-label">❌ ไม่ใช่ (ไม่ดี)</label>
+        </div>
+      </div>
+      <div class="note-area" id="q5-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q5-remark" placeholder="ระบุสาเหตุที่ตอบรับไม่ดี..." class="required-note"></textarea>
+      </div>
+      <div id="q5-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q-card" id="q6-card">
+      <div class="q-header">
+        <div class="q-num">6</div>
+        <div>
+          <div class="q-text">Shop มีการปรับสินค้าที่ Gondola หรือ Wall หรือไม่?</div>
+          <div class="q-hint">หากมี ระบุรายละเอียด</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q6" id="q6-yes" value="ใช่" onchange="onAnswer(6,'yes')">
+          <label for="q6-yes" class="yes-label">✅ มี</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q6" id="q6-no" value="ไม่ใช่" onchange="onAnswer(6,'no')">
+          <label for="q6-no" class="no-label">❌ ไม่มี</label>
+        </div>
+      </div>
+      <div class="note-area" id="q6-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q6-remark" placeholder="ระบุรายละเอียดการปรับ..." class="required-note"></textarea>
+      </div>
+      <div id="q6-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="q-card" id="q7-card">
+      <div class="q-header">
+        <div class="q-num">7</div>
+        <div>
+          <div class="q-text">คู่แข่ง Brand อื่นๆ มีสินค้าใหม่เข้าบ้างหรือไม่?</div>
+          <div class="q-hint">หากมี ระบุ Brand และสินค้า</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q7" id="q7-yes" value="ใช่" onchange="onAnswer(7,'yes')">
+          <label for="q7-yes" class="yes-label">✅ มี</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q7" id="q7-no" value="ไม่ใช่" onchange="onAnswer(7,'no')">
+          <label for="q7-no" class="no-label">❌ ไม่มี</label>
+        </div>
+      </div>
+      <div class="note-area" id="q7-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q7-remark" placeholder="ระบุ Brand และสินค้าใหม่ที่พบ..." class="required-note"></textarea>
+      </div>
+      <div id="q7-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="q-card" id="q8-card">
+      <div class="q-header">
+        <div class="q-num">8</div>
+        <div>
+          <div class="q-text">โปรโมชั่นแบรนด์คู่แข่งมีหรือไม่?</div>
+          <div class="q-hint">หากมี ระบุรายละเอียดโปรโมชั่น</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q8" id="q8-yes" value="ใช่" onchange="onAnswer(8,'yes')">
+          <label for="q8-yes" class="yes-label">✅ มี</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q8" id="q8-no" value="ไม่ใช่" onchange="onAnswer(8,'no')">
+          <label for="q8-no" class="no-label">❌ ไม่มี</label>
+        </div>
+      </div>
+      <div class="note-area" id="q8-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q8-remark" placeholder="ระบุรายละเอียดโปรโมชั่นคู่แข่ง..." class="required-note"></textarea>
+      </div>
+      <div id="q8-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="q-card" id="q9-card">
+      <div class="q-header">
+        <div class="q-num">9</div>
+        <div>
+          <div class="q-text">โปรโมชั่นของ Shop KingPower เองมีหรือไม่?</div>
+          <div class="q-hint">หากมี ระบุรายละเอียดโปรโมชั่น</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q9" id="q9-yes" value="ใช่" onchange="onAnswer(9,'yes')">
+          <label for="q9-yes" class="yes-label">✅ มี</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q9" id="q9-no" value="ไม่ใช่" onchange="onAnswer(9,'no')">
+          <label for="q9-no" class="no-label">❌ ไม่มี</label>
+        </div>
+      </div>
+      <div class="note-area" id="q9-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q9-remark" placeholder="ระบุรายละเอียดโปรโมชั่น KingPower..." class="required-note"></textarea>
+      </div>
+      <div id="q9-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="q-card" id="q10-card">
+      <div class="q-header">
+        <div class="q-num">10</div>
+        <div>
+          <div class="q-text">กลุ่มลูกค้าช่วงนี้มีสัญชาติอื่นๆ นอกจากไทยหรือไม่?</div>
+          <div class="q-hint">หากมี ระบุสัญชาติและกลุ่มสินค้าที่นิยมเลือกซื้อ</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q10" id="q10-yes" value="ใช่" onchange="onAnswer(10,'yes')">
+          <label for="q10-yes" class="yes-label">✅ มี</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q10" id="q10-no" value="ไม่ใช่" onchange="onAnswer(10,'no')">
+          <label for="q10-no" class="no-label">❌ ไม่มี</label>
+        </div>
+      </div>
+      <div class="note-area" id="q10-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q10-remark" placeholder="ระบุสัญชาติและสินค้าที่นิยม..." class="required-note"></textarea>
+      </div>
+      <div id="q10-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="q-card" id="q11-card">
+      <div class="q-header">
+        <div class="q-num">11</div>
+        <div>
+          <div class="q-text">สินค้าที่ลูกค้าสนใจและหาซื้อมีสินค้าที่เราไม่มีหรือไม่?</div>
+          <div class="q-hint">หากมี ระบุสินค้า</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q11" id="q11-yes" value="ใช่" onchange="onAnswer(11,'yes')">
+          <label for="q11-yes" class="yes-label">✅ มี</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q11" id="q11-no" value="ไม่ใช่" onchange="onAnswer(11,'no')">
+          <label for="q11-no" class="no-label">❌ ไม่มี</label>
+        </div>
+      </div>
+      <div class="note-area" id="q11-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q11-remark" placeholder="ระบุสินค้าที่ลูกค้าต้องการแต่เราไม่มี..." class="required-note"></textarea>
+      </div>
+      <div id="q11-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="q-card" id="q12-card">
+      <div class="q-header">
+        <div class="q-num">12</div>
+        <div>
+          <div class="q-text">มีอุปสรรคในการทำงาน (บุคคลในพื้นที่) หรือไม่?</div>
+          <div class="q-hint">หากมี ระบุรายละเอียด</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q12" id="q12-yes" value="ใช่" onchange="onAnswer(12,'yes')">
+          <label for="q12-yes" class="yes-label">✅ มี</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q12" id="q12-no" value="ไม่ใช่" onchange="onAnswer(12,'no')">
+          <label for="q12-no" class="no-label">❌ ไม่มี</label>
+        </div>
+      </div>
+      <div class="note-area" id="q12-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q12-remark" placeholder="ระบุรายละเอียดอุปสรรค..." class="required-note"></textarea>
+      </div>
+      <div id="q12-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="q-card" id="q13-card">
+      <div class="q-header">
+        <div class="q-num">13</div>
+        <div>
+          <div class="q-text">มีข้อเสนอแนะหรืออื่นๆ ที่ต้องการรายงานหรือไม่?</div>
+          <div class="q-hint">หากมี ระบุ</div>
+        </div>
+      </div>
+      <div class="radio-group">
+        <div class="radio-btn">
+          <input type="radio" name="q13" id="q13-yes" value="ใช่" onchange="onAnswer(13,'yes')">
+          <label for="q13-yes" class="yes-label">✅ มี</label>
+        </div>
+        <div class="radio-btn">
+          <input type="radio" name="q13" id="q13-no" value="ไม่ใช่" onchange="onAnswer(13,'no')">
+          <label for="q13-no" class="no-label">❌ ไม่มี</label>
+        </div>
+      </div>
+      <div class="note-area" id="q13-note">
+        <label class="field-label">⚠️ หมายเหตุ (บังคับ)</label>
+        <textarea id="q13-remark" placeholder="ระบุข้อเสนอแนะ..." class="required-note"></textarea>
+      </div>
+      <div id="q13-status"><span class="status-badge status-pending">⬜ ยังไม่ตอบ</span></div>
+    </div>
+
+    <!-- Submit -->
+    <button type="button" class="submit-btn" onclick="submitForm()">
+      📤 ส่งแบบสอบถาม
+    </button>
+
+  </form>
+</div>
+
+<!-- Success overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-icon">✅</div>
+    <h2>ส่งข้อมูลเรียบร้อยแล้ว!</h2>
+    <p>ข้อมูลถูกบันทึกใน Google Sheets เรียบร้อย<br>ขอบคุณที่กรอกแบบสอบถาม</p>
+    <button class="close-btn" onclick="resetForm()">กรอกใหม่</button>
+  </div>
+</div>
+
+<!-- Error toast -->
+<div class="toast" id="errorToast"></div>
+
+<script>
+// =============================================
+// 🔧 ตั้งค่า: วาง URL ของ Google Apps Script ตรงนี้
+// =============================================
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzRpyPgLOTJy8knbdaMYT1dCIBSsQi2V0VJst-3bmuQgXl4ZsSFCd8qtiXXAjB4TUM7Zw/exec";
+// =============================================
+
+const TOTAL = 13;
+const answers = {}; // { 1: 'yes'|'no', ... }
+
+function onAnswer(qNum, val) {
+  answers[qNum] = val;
+  const card = document.getElementById(`q${qNum}-card`);
+  const noteArea = document.getElementById(`q${qNum}-note`);
+  const statusEl = document.getElementById(`q${qNum}-status`);
+
+  // Update card border
+  card.classList.remove('answered-yes', 'answered-no');
+  card.classList.add(val === 'yes' ? 'answered-yes' : 'answered-no');
+
+  // Show/hide note area (required when selecting "yes" for q1 issues, or "no" for items 2-13)
+  // Rule: note required when answering YES (problem found) or NO (not sufficient)
+  // Based on original logic: note required when answer triggers a problem
+  const needNote = true; // Show note for BOTH answers so Promoter can always add details
+  noteArea.classList.add('visible');
+
+  // Update status badge
+  const remark = document.getElementById(`q${qNum}-remark`).value.trim();
+  updateStatus(qNum, val, remark);
+  updateSummary();
+}
+
+function updateStatus(qNum, val, remark) {
+  const statusEl = document.getElementById(`q${qNum}-status`);
+  if (!val) {
+    statusEl.innerHTML = '<span class="status-badge status-pending">⬜ ยังไม่ตอบ</span>';
+  } else {
+    statusEl.innerHTML = `<span class="status-badge ${val === 'yes' ? 'status-pass' : 'status-fail'}">${val === 'yes' ? '✅ ใช่' : '❌ ไม่ใช่'}</span>`;
+  }
+}
+
+function updateSummary() {
+  let yes = 0, no = 0, pending = 0;
+  for (let i = 1; i <= TOTAL; i++) {
+    if (!answers[i]) pending++;
+    else if (answers[i] === 'yes') yes++;
+    else no++;
+  }
+  document.getElementById('cnt-pending').textContent = pending;
+  document.getElementById('cnt-yes').textContent = yes;
+  document.getElementById('cnt-no').textContent = no;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('errorToast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function submitForm() {
+  // Validate meta fields
+  const storeName = document.getElementById('storeName').value.trim();
+  const promoterName = document.getElementById('promoterName').value.trim();
+  const surveyDate = document.getElementById('surveyDate').value;
+  const surveyRound = document.getElementById('surveyRound').value.trim();
+
+  let valid = true;
+  ['storeName','promoterName','surveyDate'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) {
+      el.classList.add('error');
+      valid = false;
+    } else {
+      el.classList.remove('error');
+    }
+  });
+
+  if (!valid) { showToast('⚠️ กรุณากรอกข้อมูลหน้าร้าน / Promoter / วันที่ให้ครบ'); return; }
+
+  // Validate all 13 questions answered
+  for (let i = 1; i <= TOTAL; i++) {
+    if (!answers[i]) {
+      showToast(`⚠️ กรุณาตอบข้อที่ ${i}`);
+      document.getElementById(`q${i}-card`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+  }
+
+  // Build payload
+  const payload = {
+    timestamp: new Date().toLocaleString('th-TH'),
+    storeName, promoterName, surveyDate, surveyRound,
+  };
+  for (let i = 1; i <= TOTAL; i++) {
+    payload[`q${i}_answer`] = answers[i] === 'yes' ? 'ใช่' : 'ไม่ใช่';
+    payload[`q${i}_remark`] = document.getElementById(`q${i}-remark`).value.trim();
+  }
+
+  // Check if URL is configured
+  if (SCRIPT_URL === "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE") {
+    // Demo mode: show success + download JSON
+    console.log('Form data:', payload);
+    alert('⚠️ Demo Mode: ยังไม่ได้ตั้งค่า Script URL\n\nข้อมูลแสดงใน Console (F12)\nกรุณาตั้งค่า SCRIPT_URL ในไฟล์ HTML ก่อนใช้งานจริง');
+    return;
+  }
+
+  // Submit to Google Apps Script
+  const btn = document.querySelector('.submit-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังส่งข้อมูล...';
+
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    document.getElementById('successOverlay').classList.add('show');
+    btn.disabled = false;
+    btn.textContent = '📤 ส่งแบบสอบถาม';
+  })
+  .catch(err => {
+    showToast('❌ ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่');
+    btn.disabled = false;
+    btn.textContent = '📤 ส่งแบบสอบถาม';
+  });
+}
+
+function resetForm() {
+  document.getElementById('successOverlay').classList.remove('show');
+  document.getElementById('mainForm').reset();
+  for (let i = 1; i <= TOTAL; i++) {
+    delete answers[i];
+    document.getElementById(`q${i}-card`).classList.remove('answered-yes','answered-no');
+    document.getElementById(`q${i}-note`).classList.remove('visible');
+    document.getElementById(`q${i}-status`).innerHTML = '<span class="status-badge status-pending">⬜ ยังไม่ตอบ</span>';
+  }
+  updateSummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Add remark input listeners for status update
+for (let i = 1; i <= TOTAL; i++) {
+  document.getElementById(`q${i}-remark`).addEventListener('input', function() {
+    if (answers[i]) updateStatus(i, answers[i], this.value.trim());
+  });
+}
+
+// Set today's date as default
+document.getElementById('surveyDate').valueAsDate = new Date();
+updateSummary();
+</script>
+</body>
+</html>
